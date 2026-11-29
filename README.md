@@ -1,28 +1,24 @@
-# ScanPrint 3D — versão 0.1 experimental
-Aplicativo web estático/PWA, sem bibliotecas externas, sem servidor de processamento e sem envio de fotografias. HTML, CSS e JavaScript. Não é fotogrametria SfM/MVS: usa interseção de silhuetas com projeção ortográfica aproximada.
+# ScanPrint 3D 2.0 — atualização experimental
 
-## Instalar no computador
-1. Extraia o ZIP. Abra o terminal na pasta que contém index.html.
-2. Com Python 3 instalado, execute `python -m http.server 8000` (Windows: `py -m http.server 8000`, se necessário).
-3. Abra http://localhost:8000 no navegador. Para fechar o servidor, Ctrl+C.
+## Publicar no GitHub existente
+1. Descompacte o ZIP. Abra a pasta que contém index.html.
+2. Abra https://github.com/gilnesreis1977/scanprint3d e escolha Code > Add file > Upload files.
+3. Envie TODOS os arquivos descompactados diretamente à raiz (não envie o ZIP). Arquivos com o mesmo nome serão substituídos; worker.js é novo.
+4. Clique em Commit changes. Na aba Actions, confira o resultado da publicação Pages.
+5. Abra https://gilnesreis1977.github.io/scanprint3d/ no Safari. Confira o cabeçalho ScanPrint 3D 2.0. Se aparecer a versão anterior, feche o aplicativo e reabra no Safari; recarregue a página após a publicação. Se necessário, remova o atalho antigo e adicione novamente; limpar dados do site pode apagar dados locais.
 
-## Instalar no celular
-Publique os arquivos estáticos em um serviço HTTPS (por exemplo, GitHub Pages). Crie um repositório, envie todos os arquivos desta pasta para a raiz e habilite Settings > Pages > Deploy from a branch > main > / (root). Abra a URL HTTPS fornecida pelo serviço no celular. No Chrome Android, use o menu para instalar/adicionar à tela inicial; no Safari iPhone, Compartilhar > Adicionar à Tela de Início. Os nomes podem variar. Não é preciso backend. A primeira abertura precisa de internet; depois do cache inicial, o aplicativo pode trabalhar offline. A instalação e permissões dependem do navegador. Um endereço HTTP com IP do computador na rede local não é suficiente para câmera/PWA em geral.
+## Uso recomendado
+- Comece com Testar com exemplo e Gerar modelo 3D.
+- Escolha 16 fotos, resolução 80, suavização Normal. Depois experimente 112; 144 é experimental e pode consumir muita memória.
+- Use câmera fixa, aproximadamente horizontal, objeto centralizado e fundo uniforme contrastante. Gire somente o objeto, 22,5 graus por foto (16 fotos) ou 45 graus (8 fotos), no sentido horário visto de cima. Mantenha distância e enquadramento idênticos. Evite sombras e não corte o objeto.
+- Confira todas as máscaras: branco deve corresponder somente ao objeto. Ajuste Separação do fundo. Toque em uma miniatura para refazer a posição.
+- Informe a altura real em milímetros, gere o modelo, ajuste escala e exporte STL ou OBJ. Verifique a malha e as dimensões no fatiador antes de imprimir.
+- O processamento é local no navegador; a primeira abertura e atualização requerem internet. A instalação offline depende do cache do navegador.
+- Projetos JSON da versão 1 não são compatíveis com a versão 2. Salve novamente suas fotos/projetos.
 
-## Escanear
-1. Use um fundo uniforme que contraste com o objeto, sem sombras, reflexos, suporte visível ou textura de fundo. Objetos opacos funcionam melhor.
-2. Apoie o celular fixo, na altura do centro do objeto, com eixo óptico horizontal. Use distância suficiente para reduzir perspectiva. Centralize o eixo de giro do objeto no centro horizontal da imagem quadrada. O objeto inteiro deve caber no recorte central quadrado, em todas as posições, com margem.
-3. Marque oito posições de 45 graus no prato giratório. Gire o objeto no sentido horário visto de cima; câmera, distância, zoom e iluminação devem permanecer constantes. Capture ou importe cada foto na ordem indicada. Não mova a câmera em torno do objeto. Não recorte individualmente as fotos.
-4. Confira as máscaras: branco = objeto; preto = fundo. Ajuste a separação do fundo e remova/refaça as fotos erradas tocando nas miniaturas.
-5. Meça a altura física em mm, informe o valor, selecione resolução 32/48/64/80 e gere. Use 32 ou 48 em celulares modestos. O processamento síncrono pode bloquear brevemente a interface; resoluções altas exigem mais memória.
-6. Arraste para girar a prévia, ajuste escalas X/Y/Z ou rotação Z. Exporte STL (binário) ou OBJ. O STL não possui unidade declarada: importe como mm no fatiador. Confira dimensões, componentes, superfícies e reparos no fatiador antes de imprimir. Não há envio direto à impressora.
-7. Salve o projeto em JSON para guardar fotos e configurações localmente. Ao reabrir, gere novamente. Não há histórico automático. Fotos são reduzidas para 160 x 160 pixels.
+## Alterações técnicas
+Máscaras 320x320 (antes 160x160); grade até 144 por eixo (antes 80); 8/16 posições; filtragem separável do campo volumétrico e extração de isosuperfície por marching tetrahedra com interpolação; processamento em Web Worker; cache PWA versionado.
+Não é fotogrametria real. Cavidades e detalhes invisíveis não são recuperados; perspectiva, fundo incorreto e desalinhamento podem deformar a malha. A suavização pode eliminar detalhes finos. O teste sintético com 16 silhuetas, grade 80 e suavização normal gerou 48.144 triângulos, com zero arestas de incidência diferente de dois (coordenadas arredondadas a 7 casas). Isso não certifica todas as malhas nem ausência de autointerseções. Sintaxe JS verificada em Node; câmera, desempenho, instalação e impressão ainda não testados em iPhone real.
 
-## Limitações
-O algoritmo calcula um volume comum a oito máscaras e cria faces na fronteira dos voxels. Não recupera cavidades invisíveis, detalhes finos, textura, cor ou geometria interna; pode produzir degraus, ilhas e arestas não manifold. A escala é aproximada e depende da altura informada. Não há calibração de câmera, reparo avançado, suavização, 3MF, LiDAR, IA ou fotogrametria profissional. Não use para peças de encaixe crítico ou de segurança. Não é uma versão comercial pronta.
-
-## Arquivos
-index.html: interface; style.css: estilos; app.js: câmera, máscaras, controles, prévia e exportação; engine.js: reconstrução e STL; sw.js: cache offline; manifest.json e ícones: instalação PWA.
-
-## Teste
-Clique em Testar com exemplo e Gerar modelo 3D para experimentar sem câmera. Testado no ambiente de desenvolvimento: sintaxe JS e reconstrução de oito máscaras circulares sintéticas em resolução 32, com 3888 triângulos e STL de 194484 bytes. Não foram realizados testes de câmera real, instalação PWA em celular, qualidade de impressão ou compatibilidade com fatiadores.
+## Computador
+Na raiz: python -m http.server 8000; abra http://localhost:8000. Não abra index.html diretamente como arquivo, pois o worker e a câmera podem ser bloqueados.
