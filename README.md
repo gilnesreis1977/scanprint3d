@@ -1,23 +1,21 @@
-# ScanPrint 3D 3.0 — mesa giratória (experimental)
+# ScanPrint 3D 4.0 — experimental
 
-## Atualizar GitHub Pages
-Descompacte o ZIP. Abra https://github.com/gilnesreis1977/scanprint3d e selecione Add file > Upload files. Envie todos os arquivos diretamente à raiz, incluindo capture.js. Confirme em Commit changes. Confira a publicação na aba Actions. Abra https://gilnesreis1977.github.io/scanprint3d/ no Safari e confira o cabeçalho 3.0. Recarregue se aparecer a versão antiga; feche e reabra o atalho. Limpar dados do site pode apagar dados locais.
+Aplicativo web PWA, sem servidor de processamento. Atualização da versão 3.0. Não é fotogrametria nem medição automática de profundidade.
 
-## Mesa giratória ao vivo
-1. Use um fundo uniforme contrastante, luz difusa, tripé e câmera aproximadamente horizontal. O objeto deve caber no quadrado central da imagem em todos os ângulos. Evite que a base giratória apareça na máscara: use uma base da cor do fundo. A mesa deve girar a velocidade constante, no sentido horário visto de cima.
-2. Cronometre uma volta completa. Digite sua duração (10–180 segundos). Selecione 24 ou 36 posições inicialmente; 72 é experimental.
-3. Abra a câmera, permita o acesso e pressione Iniciar captura automática no início de uma volta. Mantenha a tela ligada e o aplicativo em primeiro plano. O aplicativo captura quadros diretamente da câmera em intervalos uniformes; não salva um arquivo de vídeo. Cancelar preserva o conjunto anterior.
-4. Revise as máscaras (branco = objeto), ajuste Separação do fundo. Se houver atraso, desfocagem ou fundo incorreto, refaça a captura. O aviso de contraste baixo é apenas heurístico, não comprova foco. Quadros não são descartados para preservar ângulos.
-5. Informe a altura real em mm, use resolução 80 e suavização Normal. Gere o modelo e exporte STL ou OBJ. Verifique dimensões e integridade no fatiador. Resoluções 112/144 podem consumir muita memória.
+## Atualização GitHub Pages
+1. Extraia o ZIP. Envie todos os arquivos da raiz ao repositório scanprint3d, branch main, substituindo os anteriores.
+2. Confirme Commit changes e verifique Actions. Abra https://gilnesreis1977.github.io/scanprint3d/ no Safari.
+3. Confira o cabeçalho 4.0. Se necessário, feche o aplicativo instalado e recarregue pelo Safari. Se persistir, remova os dados desse site nas configurações do Safari (pode apagar dados locais). O service worker possui cache versionado.
 
-## Importar vídeo
-Grave no aplicativo Câmera do iPhone uma única volta completa, sem pausas, sem movimentar a câmera e sem trechos extras. Recorte o início e fim no app Fotos se necessário. Escolha Importar vídeo de uma volta; selecione o arquivo. A duração é obtida do vídeo automaticamente. MP4 H.264 é uma alternativa caso o navegador não consiga decodificar o arquivo original. Não há upload; os quadros são extraídos no navegador. Não há gravação de vídeo persistente dentro do ScanPrint; para salvar um vídeo, use a câmera do iPhone.
+## Captura
+- Peça preta: fundo branco fosco, iluminação difusa, modo Objeto escuro / fundo claro. Evite sombras, reflexos e mesa aparecendo na máscara. O modo de cor utiliza a mediana das bordas como referência. A filtragem mantém o maior componente conectado; sombras ligadas à peça podem permanecer.
+- Use 24 fotos inicialmente, uma volta completa a velocidade constante. Câmera fixa, objeto centralizado, inteiramente dentro do quadro quadrado, sem zoom variável. Configure a duração real da volta. Importação de vídeo pressupõe exatamente uma volta, sem trechos parados. Captura automática não salva vídeo.
+- Perspectiva 0° obrigatória: câmera horizontal apontada para o centro da peça. Opcionalmente selecione 45° e 90° e capture outra volta em cada posição. Mantenha centro, distância, zoom, orientação inicial e sentido horário vistos de cima. Os ângulos são informados, não estimados pelo software. O modelo de projeção é ortográfico aproximado; perspectiva, desalinhamento e inclinações incorretas podem deformar ou eliminar o volume. Uma câmera mais distante com enquadramento adequado reduz perspectiva.
+- Confira original e máscara lado a lado. Branco = objeto; preto = fundo. Toque para excluir/refazer. Capturas cortadas, muito deslocadas ou com área extrema bloqueiam a geração. Fundo residual separado gera aviso. A validação não garante uma máscara correta. Mude a separação do fundo se necessário. Limpar remove apenas a perspectiva atual; trocar contagem limpa todas.
+- Informe a altura física medida em mm (não o diâmetro). Comece com resolução 48 ou 80 e suavização leve. A reconstrução ocorre em Web Worker local. Exportação STL/OBJ em mm.
 
-## Fotografia manual e projetos
-O modo manual continua disponível (8/16/24/36/72 fotos). Ângulos igualmente espaçados. Projetos v2 são aceitos; v3 usa dados de pixels em Base64. Não há sincronização remota.
+## Cavidades
+O volume visual por silhuetas não identifica rebaixos ocultos automaticamente. A opção Cavidade medida subtrai um retângulo arredondado centralizado no topo usando largura X, comprimento Y, profundidade e raio informados pelo usuário. Alinhe o eixo X à horizontal da primeira foto lateral. O recorte é aproximado pela grade e suavização; confira medidas, espessuras e orientação no Bambu Studio. Não use como garantia de encaixe. Para cavidade deslocada, irregular ou precisão mecânica, use CAD.
 
-## Limites e testes
-Motor de silhuetas com grade até 144³, máscaras 320², interpolação Marching Tetrahedra e suavização herdado da v2. Não é fotogrametria, não recupera cavidades invisíveis, não estima posição da câmera nem combina voltas inclinadas. O objeto pode deformar com perspectiva, fundo ruim ou velocidade irregular. Não há garantia de malha imprimível. JavaScript verificado com Node; motor testado com silhuetas sintéticas de 36 posições. Câmera, importação de vídeo, instalação e desempenho ainda não testados em iPhone físico. Sem dependências externas ou servidor de processamento. Primeira visita/atualização requer internet; uso offline depende do cache.
-
-## Computador
-Na pasta do aplicativo: python -m http.server 8000; abra http://localhost:8000. Para câmera no iPhone use HTTPS (GitHub Pages).
+## Validação e limites
+Sintaxe JS validada com Node. Teste sintético de 72 máscaras circulares em 3 inclinações, resolução 48: 9952 voxels antes do recorte, 9680 após; 20636 triângulos, STL de 1031884 bytes. Teste de máscara cortada sinalizado. Não houve teste de ponta a ponta em navegador: binário Chromium ausente no ambiente. Não testado em iPhone real ou com o vídeo original. Resolução alta e muitas perspectivas podem consumir bastante memória. Projetos v4 armazenam todos os grupos, podem ficar grandes; exporte separadamente seus projetos e STL. A versão não detecta automaticamente profundidade, não realiza fotogrametria, não calibra a câmera nem garante malha dimensionalmente precisa.

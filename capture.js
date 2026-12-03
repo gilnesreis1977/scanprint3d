@@ -2,7 +2,7 @@
 (()=>{
 let job=null;
 const status=t=>$('captureStatus').textContent=t;
-const controls=['camera','snap','stop','file','demo','count','threshold','build','load','reset','save','auto','movie','duration'];
+const controls=['camera','snap','stop','file','demo','count','threshold','build','load','reset','save','auto','movie','duration','angle','seg'];
 function start(){if(job||busy)throw Error('Aguarde o processamento atual.');if(photos.some(Boolean)&&!confirm('Substituir as fotos atuais ao concluir?'))return null;let j={cancelled:false,old:controls.map(id=>$(id).disabled)};job=j;controls.forEach(id=>$(id).disabled=true);$('cancel').disabled=false;$('progress').value=0;return j}
 function check(j){if(j.cancelled||document.hidden)throw Error('Captura interrompida. Mantenha o aplicativo aberto.');}
 function end(j){if(job!==j)return;controls.forEach((id,i)=>$(id).disabled=j.old[i]);$('snap').disabled=!stream;$('cancel').disabled=true;job=null}
